@@ -14,13 +14,23 @@
 4. 두 사람 모두 카메라를 켜고 화면을 확인합니다. 눈높이에 카메라를 두고 밝은 곳에서 상반신이 보이게 앉으면 좋아요. 한 사람이 촬영을 시작하면 5초마다 한 장씩 총 6장을 찍습니다. 다른 탭으로 이동하면 촬영이 중단됩니다.
 5. 둘이 번갈아 골라도 돼요. 선택한 순서대로 네 장이 나옵니다. 배경과 프레임을 고르고 인화한 뒤 각자 PNG 이미지를 저장하세요. 날짜는 초대한 사람의 촬영 시작일을 따릅니다.
 
+## 부스 앞에서 놀기
+
+입장 전에 두 캐릭터 중 누구든 눌러 보세요. 한 번 누르면 돌아보고, 연달아 누르면 손을 흔들고 폴짝 뛰어요. 마우스나 손가락으로 들면 버둥거리고 놓으면 엉덩방아를 찧어요.
+
+둘을 가까이 놓으면 포옹하고, 화면 위에서 안기, 뽀뽀, 팔짱 끼기, 손잡기, 하이파이브, 기대기, 점프를 고를 수 있어요. 다시 잡아 끌면 떨어집니다. 혼자서도 놀 수 있고, 연결 후에는 양쪽에 동작이 공유됩니다. 둘이 동시에 서로 다른 캐릭터를 움직여도 돼요. 3D 화면에는 WebGL이 필요합니다.
+
 ## English
 
 Open the booth, choose **Invite → Copy invite link** and share that link privately with one person. Keep the original tab open. When you see **♥ 2 / 2**, enter together, tap the screen and choose a layout. The cards are pretend. Turn on both cameras, start the shoot and keep both tabs visible. Pick four of six shots in print order, choose a background and frame, print, then save on both devices.
 
+Before entering, tap either character, try a few quick taps, or drag and release. Drop them next to each other to hug and unlock seven shared poses. Both of you can play at the same time.
+
 ## العربية
 
 افتح الكشك واضغط على **دعوة** ثم **نسخ رابط الدعوة**. أرسل الرابط لشخص واحد فقط واترك الصفحة مفتوحة. عندما يظهر قلب بجانبه ٢ من ٢، ادخلا الكشك والمسَا الشاشة واختارا التنسيق. البطاقات افتراضية والدفع مجاني. شغّلا الكاميرتين وابدآ التصوير وأبقيا الصفحتين ظاهرتين. اختارا أربع صور من أصل ستّ بالترتيب المطلوب ثم الخلفية والإطار. بعد الطباعة احفظا الصورة على الجهازين.
+
+قبل الدخول، جرّبا لمس أيّ من الشخصيتين عدة مرات أو سحبها وتركها. قرّبا الشخصيتين من بعضهما لتتعانقا وتظهَر سبع حركات مشتركة. يمكنكما اللعب معًا في الوقت نفسه.
 
 ## 사진과 연결
 

@@ -1,0 +1,57 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+
+globalThis.location={hash:''}
+globalThis.window={addEventListener(){}}
+const {pose}=await import('../dist/choreography.js')
+const fresh=()=>import('../dist/lobby.js?test='+Math.random())
+
+test('rapid taps only animate the tapped character',async()=>{
+ const {gesture,view}=await fresh()
+ for(const action of ['look','wave','hop']){
+  gesture('look',{i:0})
+  assert.equal(view().actors[0].motion,action)
+  assert.equal(view().actors[1].motion,'idle')
+ }
+ gesture('grab',{i:0,x:0,y:1})
+ gesture('drop',{i:0,x:1.3,y:.6})
+ assert.equal(view().pair.kind,'hug')
+ assert.equal(view().actors[1].motion,'idle')
+})
+
+test('separate grabs can run together, conflicting grabs and bad coordinates are ignored',async()=>{
+ const {gesture,receiveLobby,view,disconnect}=await fresh()
+ gesture('grab',{i:1,x:1,y:1})
+ const remote=(i,x)=>receiveLobby({gesture:{i,x,y:.4,type:'grab'}})
+ remote(1,-1)
+ assert.equal(view().actors[1].owner,0)
+ remote(0,Infinity)
+ assert.equal(view().actors[0].owner,-1)
+ remote(0,-.5)
+ assert.equal(view().actors[0].owner,1)
+ disconnect()
+ assert.ok(view().actors.every(a=>a.owner===-1))
+})
+
+test('fall, repeated drops, and all seven shared poses',async()=>{
+ const {gesture,receiveLobby,view,poses}=await fresh()
+ const drop=x=>{
+  gesture('grab',{i:1,x:1.4,y:.7})
+  gesture('drop',{i:1,x,y:.7})
+ }
+ drop(1.3)
+ assert.equal(view().actors[1].motion,'fall')
+ assert.equal(view().actors[0].motion,'idle')
+ drop(1.2)
+ assert.equal(view().actors[0].motion,'idle')
+ drop(-1.5)
+ assert.equal(poses.length,7)
+ for(const kind of poses){
+  receiveLobby({gesture:{type:'pose',kind}})
+  assert.equal(view().pair.kind,kind)
+  for(const spread of [.615,1])for(const i of [0,1]){
+   const p=pose(i,view(),view().pair.at+410,spread)
+   assert.ok([p.x,p.y,p.z,p.yaw].every(Number.isFinite))
+  }
+ }
+})

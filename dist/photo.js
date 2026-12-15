@@ -22,11 +22,32 @@ export function avatar(person,n=0){
    if(n!==5)for(let v of [-1,1])oval(252*s+v*29,111,19,60,skin,.31*v)
   }
  }
+ if(girl){
+  const soft='#fff4e4'
+  for(const s of [-1,1]){
+   for(let j=0;j<7;j++){
+    oval(s*(12+j*29),300-j*15,43,49,soft,s*.52)
+   }
+   if(n===1||n===5||n===3&&s===1||n===4&&s===-1){
+    for(let j=-2;j<=2;j++)oval(s*(245+j*28),226+6*j,28,26,soft)
+   }
+  }
+ }
  c.rotate(angle)
  oval(0,-38,248,241,hair)
  for(let s of [-1,1])oval(s*209,33,38,49,skin)
  oval(0,19,212,200,skin)
- if(girl)for(let s of [-1,1])oval(s*132,-126,153,90,hair,.76*s)
+ if(girl)for(const s of [-1,1]){
+  c.save();c.scale(s,1)
+  c.fillStyle=hair;c.beginPath();c.moveTo(0,-109)
+  c.bezierCurveTo(64,-161,158,-102,194,-9)
+  c.bezierCurveTo(207,36,189,144,240,217)
+  c.bezierCurveTo(254,31,296,-278,0,-266)
+  c.fill()
+  c.strokeStyle='#47404b';c.lineWidth=5;c.beginPath()
+  c.moveTo(0,-272);c.quadraticCurveTo(0,-190,1,-112);c.stroke()
+  c.restore()
+ }
  else for(let i=-3;i<4;i++)oval(i*57,-166+6*i*i,70,64,hair)
  for(let s of [-1,1]){
   oval(119*s,84,40,19,'#f59d94')

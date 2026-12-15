@@ -1,3 +1,5 @@
+import {pose,standing,ease} from './choreography.js'
+import {clock,view,controls} from './lobby.js'
 import * as T from './vendor/three.js'
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js'
 
@@ -158,6 +160,56 @@ export async function room(canvas, labels) {
   shadow(scene,x,z,1.24,.86)
  }
  stool(3.03,-.092)
+ // Short pile and round tufts keep the coat soft at the scale of the room.
+ const pile=document.createElement('canvas')
+ pile.width=pile.height=128
+ const fibers=pile.getContext('2d')
+ let seed=73
+ const random=()=>((seed=seed*16807%2147483647)/2147483647)
+ fibers.fillStyle='#888';fibers.fillRect(0,0,128,128)
+ for(let n=0;n<4200;n++){
+  const x=random()*128,y=random()*128
+  fibers.strokeStyle=random()<.5?'#dddddd9e':'#5555559e'
+  fibers.beginPath();fibers.moveTo(x,y);fibers.lineTo(x+random()*2-1,y+random()*4);fibers.stroke()
+ }
+ const nap=new T.CanvasTexture(pile)
+ nap.wrapS=nap.wrapT=T.RepeatWrapping
+ const fleece=new T.MeshStandardMaterial({color:0xefe3d3,bumpMap:nap,bumpScale:.016,roughness:1})
+ const trim=fleece.clone();trim.color.setHex(0xfff4e4)
+ const tuftGeometry=new T.SphereGeometry(1,14,10)
+ function tufts(parent,parts){
+  const tufts=new T.InstancedMesh(tuftGeometry,trim,parts.length)
+  const shape=new T.Object3D()
+  parts.forEach(([x,y,z,w,h,d,angle=0],i)=>{
+   shape.position.set(x,y,z)
+   shape.rotation.z=angle
+   shape.scale.set(w,h,d)
+   shape.updateMatrix()
+   tufts.setMatrixAt(i,shape.matrix)
+  })
+  tufts.castShadow=tufts.receiveShadow=true
+  parent.add(tufts)
+ }
+ function edging(parent,y,w,d,size,count){
+  tufts(parent,Array.from({length:count},(_,j)=>{
+   const a=j*Math.PI*2/count,r=size*(.95+.1*Math.cos(7*a))
+   return [w*Math.sin(a),y+.007*Math.sin(5*a),d*Math.cos(a),r,r*.79,r]
+  }))
+ }
+ function jacket(body){
+  box(body,fleece,0,.658,0,.63,.578,.503,.155)
+  edging(body,.413,.255,.195,.085,21)
+  const collar=[]
+  for(const s of [-1,1]){
+   ball(body,fleece,.144*s,.655,-.187,.165,.246,.088)
+   for(let j=0;j<6;j++){
+    const u=j/5
+    collar.push([s*(.029+.239*u),.77+.17*u,-.234+.125*u*u,.097,.108,.096,-s*.59])
+   }
+  }
+  tufts(body,collar)
+ }
+
  const people=[]
  for(let side of [-1,1]){
   let girl=side<0, root=group(scene,side*1.39,0,2.18)
@@ -169,25 +221,58 @@ export async function room(canvas, labels) {
    box(leg,girl?0x343336:0xdad0bc,0,-.409,-.037,.225,.158,.339,.068)
    const arm=group(body,s*.264,.862,0)
    arm.rotation.z=s*.228
-   if(girl)box(arm,top,0,-.154,0,.229,.49,.27,.095)
-   else for(let i=0;i<3;i++)box(arm,top,0,-.017-.149*i,0,.215,.192,.26,.07)
-   ball(arm,skin,0,-.373,0,.083,.102,.098)
-   limbs.push({s,leg,arm})
+   const elbow=group(arm,0,-.192,0)
+   if(girl){
+    ball(arm,fleece,0,-.091,0,.144,.196,.155)
+    ball(elbow,fleece,0,-.071,0,.145,.166,.146)
+    edging(elbow,-.153,.096,.096,.065,10)
+   }else{
+    box(arm,top,0,-.066,0,.215,.298,.26,.09)
+    box(elbow,top,0,-.072,0,.215,.272,.26,.09)
+   }
+   const hand=ball(elbow,skin,0,-.217,0,.082,.095,.088)
+   limbs.push({s,leg,arm,elbow,hand})
   }
-  if(girl)box(body,top,0,.663,0,.607,.655,.467,.126)
+  if(girl)jacket(body)
   else for(let i=0;i<3;i++)box(body,top,0,.517+i*.178,0,.584,.223,.457,.082)
   box(body,top,0,.46,0,.518,.092,.39,.041)
   ball(body,top,0,.942,.065,.336,.146,.242)
   let head=group(body,0,1.311,-.012)
   ball(head,skin,0,0,0,.381,.373,.38)
+  const eyes=[]
   for(let s of [-1,1]){
    ball(head,skin,s*.364,-.042,-.049,.065,.086,.058)
-   ball(head,black,s*.131,-.044,-.354,.022,.033,.021)
+   eyes.push(ball(head,black,s*.131,-.044,-.354,.022,.033,.021))
+   ball(head,girl?0xf39c90:0xe49480,s*.202,-.104,-.304,.049,.024,.014)
   }
-  ball(head,hair,0,.093,.032,.414,.363,.412)
+  const smile=mesh(head,new T.TorusGeometry(.048,.008,8,20,2.18),0x773e3d,0,-.09,-.368)
+  smile.rotation.z=Math.PI+ .48
+  const lip=ball(head,0xaa5550,0,-.104,-.368,.021,.017,.017)
+  if(!girl)ball(head,hair,0,.093,.032,.414,.363,.412)
   ball(head,hair,0,.018,.15,.383,.277,.304)
-  for(let s of [-1,1])ball(head,hair,s*.186,.193,-.22,.208,.186,.178)
+  if(!girl)for(let s of [-1,1])ball(head,hair,s*.186,.193,-.22,.208,.186,.178)
   if(girl){
+   // Two curved panels meet at the crown and sweep past the temples.
+   for(const side of [-1,1]){
+    const cap=new T.PlaneGeometry(1,1,48,32)
+    const v=cap.attributes.position
+    for(let j=0;j<v.count;j++){
+     const phi=(v.getX(j)+.5)*Math.PI
+     const u=.5-v.getY(j)
+     const hairline=1.13-.126*Math.sin(Math.min(1,phi/.57)*Math.PI)+.96*ease((phi-.37)/1.2)
+     const theta=u*hairline
+     const x=Math.sin(theta)*Math.sin(phi)
+     const part=Math.exp(-x*23)*(1-ease((phi-1.35)/.35))
+     const r=.44-.045*part-.075*Math.pow(u,15)
+     v.setXYZ(j,side*r*x,r*Math.cos(theta)+.026,.03-r*Math.sin(theta)*Math.cos(phi))
+    }
+    cap.computeVertexNormals()
+    const shell=mesh(head,cap,hair,0,0,0)
+    shell.material.side=T.DoubleSide
+    const strand=ball(head,hair,side*.354,-.152,-.038,.096,.421,.159)
+    strand.rotation.z=side*.055
+    strand.rotation.x=-.24
+   }
    box(head,hair,0,-.175,.136,.82,.786,.634,.272)
    for(let k=-2;k<=2;k++){
     let lock=ball(head,hair,k*.144,-.305,.32-.021*k*k,.127,.373-.019*k*k,.136)
@@ -200,41 +285,145 @@ export async function room(canvas, labels) {
    }
    root.scale.setScalar(1.088)
   }
-  people.push({side,root,body,head,limbs,shade:shadow(scene,root.position.x,root.position.z,1.54,.873,.55)})
+  people.push({side,root,body,head,limbs,smile,lip,eyes,shade:shadow(scene,root.position.x,root.position.z,1.54,.873,.55)})
  }
- let start=0,running=false,prev=0
- const clamp=v=>Math.max(0,Math.min(1,v)), ease=v=>(1-Math.cos(Math.PI*clamp(v)))/2
+ const heart=paint(scene,0,2.18,2,.26,.26,(c,w,h)=>{
+  c.fillStyle='#e65d75';c.font='460px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('♥',w/2,h*.55)
+ })
+ const {PI,sin,abs}=Math
+ const ray=new T.Raycaster(),point=new T.Vector2()
+ let start=0,running=false,prev=0,spread=1,zFloor=2.28,entry,dirty=true
+ function hit(x,y){
+  point.set(2*x/innerWidth-1,1-2*y/innerHeight)
+  ray.setFromCamera(point,camera)
+  const match=ray.intersectObjects(people.map(p=>p.root),true)[0]
+  if(!match)return -1
+  let parent=match.object
+  while(parent.parent!==scene)parent=parent.parent
+  return people.findIndex(p=>p.root===parent)
+ }
+ function project(i,dx,dy,origin){
+  if(!origin){
+   const p=people[i].root.position
+   const center=p.clone().add(new T.Vector3(0,.91,0))
+   const projected=center.clone().project(camera)
+   const right=center.clone().add(new T.Vector3(1,0,0)).project(camera)
+   const up=center.clone().add(new T.Vector3(0,1,0)).project(camera)
+   return {x:p.x/spread,sx:innerWidth*(right.x-projected.x)*spread/2,sy:innerHeight*(up.y-projected.y)/2}
+  }
+  return {x:origin.x+dx/origin.sx,y:-dy/origin.sy}
+ }
+ const release=controls(canvas,hit,project,()=>running&&!start)
+ function panelState(pair){
+  const bar=document.querySelector('#play')
+  if(!bar||bar.dataset.pose===(pair?.kind||''))return
+  bar.dataset.pose=pair?.kind||''
+  bar.firstElementChild.hidden=!!pair
+  bar.lastElementChild.hidden=!pair
+  for(const b of bar.querySelectorAll('button')){
+   const active=b.dataset.kind===pair?.kind
+   b.setAttribute('aria-pressed',active)
+   if(active&&bar.lastElementChild.scrollWidth>bar.lastElementChild.clientWidth)b.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+ }
+ const mix=(a,b,f)=>a+(b-a)*f
+ function animate(person,p,alpha,walking){
+  const {root,body,limbs,head,eyes,smile,lip,shade}=person
+  const blend=(obj,key,value)=>{obj[key]=mix(obj[key],value,alpha)}
+  blend(root.position,'x',p.x)
+  blend(root.position,'y',p.y)
+  blend(root.position,'z',zFloor+p.z)
+  let delta=p.yaw-root.rotation.y
+  if(!walking)delta=Math.atan2(sin(delta),Math.cos(delta))
+  root.rotation.y+=delta*alpha
+  blend(body.position,'y',-p.squat)
+  blend(body.rotation,'z',p.tilt)
+  blend(body.rotation,'x',p.pitch)
+  blend(head.rotation,'z',p.roll)
+  blend(head.rotation,'y',p.turn)
+  blend(head.rotation,'x',p.nod)
+  smile.visible=!p.kiss;lip.visible=p.kiss
+  eyes.forEach(e=>blend(e.scale,'y',.033*p.blink))
+  limbs.forEach(({leg,arm,elbow,s},j)=>{
+   const a=p.arms[j]
+   blend(leg.rotation,'x',a.leg+s*p.step)
+   blend(leg.rotation,'z',a.kick+s*Math.min(.51,p.squat*4))
+   blend(arm.rotation,'z',a.out)
+   blend(arm.rotation,'x',a.swing-s*p.step)
+   blend(elbow.rotation,'x',a.bend)
+   blend(elbow.rotation,'z',a.curl)
+  })
+  shade.position.set(root.position.x,.008,root.position.z)
+  shade.material.opacity=1/(1+root.position.y*2.7)
+ }
  function tick(t){
   if(!running)return
   requestAnimationFrame(tick)
-  if(!start&&t-prev<83)return
+  const state=view(),now=clock()
+  const active=!!start||!!state.pair||state.actors.some(a=>a.owner!==-1||now-a.at<3300)
+  if(!dirty&&t-prev<(active?26:83))return
+  const step=Math.min(.12,(t-prev)/1000)
   prev=t
   const ratio=innerWidth/innerHeight,narrow=ratio<.88
-  if(camera.aspect!==ratio||canvas.clientHeight!==canvas.height/renderer.getPixelRatio()){
+  if(camera.aspect!==ratio||canvas.clientHeight!==canvas.height/renderer.getPixelRatio()||dirty){
    renderer.setPixelRatio(Math.min(2,devicePixelRatio))
    renderer.setSize(innerWidth,innerHeight,false)
   }
   let dt=start?(t-start)/1000:0
   let z=ease((dt-.46)/1.47)
   camera.aspect=ratio;camera.fov=38;camera.updateProjectionMatrix()
-  let dist=Math.max(8.45,6.02/ratio)
+  let dist=Math.max(8.85,6.02/ratio)
   camera.position.set(-.055-.605*z,2.51-.76*z,dist*(1-z)+.94*z)
-  camera.lookAt(-.056-.63*z,(narrow?1.65:1.56)+.18*z,1-z*2.5)
+  camera.lookAt(-.056-.63*z,(narrow?1.65:1.49)+.18*z,1-z*2.5)
   camera.updateMatrixWorld()
+  spread=narrow?.615:1
+  zFloor=narrow?3.05:2.28
   curtains.forEach(g=>g.scale.x=1-.93*ease((dt-.16)/.98))
-  people.forEach(({side,root,body,head,limbs,shade},i)=>{
-   let progress=ease((dt-i*.17)/1.44),walk=Math.sin(dt*15)*Math.sin(progress*Math.PI)
-   root.position.x=side*(narrow?1.012:1.54)*(1-progress)+(-.66+side*.37)*progress
-   root.position.z=(narrow?3.05:2.28)*(1-progress)+.12*progress
-   root.rotation.y=side*(.39+i*.104)*(1-progress)
-   body.position.y= .012*Math.sin(t*.0028+i)+Math.abs(walk)*.086
-   head.rotation.z=.03*Math.sin(t*.0021+i*2)
-   limbs.forEach(({s,leg,arm})=>{leg.rotation.x=s*walk*.57;arm.rotation.x=-s*walk*.54})
-   shade.position.set(root.position.x,.008,root.position.z)
-   let a=new T.Vector3(root.position.x,i?2.085:1.878,root.position.z).project(camera)
-   labels[i].style.left=(a.x+1)*50+'%';labels[i].style.top=(1-a.y)*50+'%'
+  panelState(state.pair)
+  const labelPos=[]
+  people.forEach((person,i)=>{
+   const {root,head}=person
+   let p=pose(i,state,now,spread)
+   if(start){
+    const o=entry[i],progress=ease((dt-i*.17)/1.44),walk=sin(dt*15)*sin(progress*PI)
+    const align=ease(dt/.35)
+    p=standing(i,mix(o.x,-.66+o.side*.37,progress))
+    p.z=mix(o.z,.12,progress)-zFloor
+    p.y=o.y*(1-align)+abs(walk)*.086
+    p.step=walk*.56
+    p.yaw=mix(o.yaw,Math.round(o.yaw/(2*PI))*2*PI,align)
+   }
+   const alpha=dirty?1:1-Math.exp(-step*(start?35:state.actors[i].owner!==-1?26:14))
+   animate(person,p,alpha,!!start)
+   const pos=head.getWorldPosition(new T.Vector3())
+   pos.y+=i?.62:.58
+   labelPos.push(pos.project(camera))
   })
-  renderer.shadowMap.autoUpdate=!!start;renderer.shadowMap.needsUpdate=!!start||!lamp.shadow.map;renderer.render(scene,camera)
+  const joined=state.pair&&!start
+  heart.visible=!!joined
+  if(joined){
+   const secs=(now-state.pair.at)/1000
+   heart.position.set((people[0].root.position.x+people[1].root.position.x)/2,2.16+.06*sin(4*secs)+people[0].root.position.y,zFloor)
+   heart.scale.setScalar(.95+.12*sin(6*secs))
+  }
+  labelPos.forEach((a,i)=>{
+   const label=labels[i]
+   label.hidden=!!joined||a.y>.78||abs(a.x-labelPos[1-i].x)*innerWidth<210&&abs(a.y-labelPos[1-i].y)*innerHeight<88
+   label.style.left=(a.x+1)*50+'%'
+   label.style.top=(1-a.y)*50+'%'
+  })
+  renderer.shadowMap.autoUpdate=!!active
+  renderer.shadowMap.needsUpdate=!!active||dirty||!lamp.shadow.map
+  renderer.render(scene,camera)
+  dirty=false
+  canvas.parentElement.classList.add('ready')
  }
- return {play(enter=false){start=enter?performance.now():0;if(!running){running=true;requestAnimationFrame(tick)}},stop(){running=false}}
+ return {play(enter=false){
+   if(enter){
+    release()
+    entry=people.map(({root},i)=>({...root.position,yaw:root.rotation.y,side:root.position.x<people[1-i].root.position.x?-1:1}))
+   }
+   start=enter?performance.now():0
+   if(!running){running=true;dirty=true;requestAnimationFrame(tick)}
+  },stop(){release();running=false}}
 }

@@ -1,5 +1,6 @@
 import {paypalURL} from './support.js'
 import {language,lang,languages,t} from './i18n.js'
+import {poses,gesture,snapshot,receiveLobby,disconnect} from './lobby.js'
 import {room} from './room.js'
 import {canvas,camera,avatar,composite,bg,frames,printImage} from './photo.js'
 import {slot,guest,connected,offset,send,openRoom,busy} from './link.js'
@@ -61,7 +62,9 @@ function render(){
  scene.classList.toggle('entering',page==='walk')
  if(scene.hidden)game?.stop()
  if(page==='home'){
-  game?.play();main.innerHTML='<div class="enter">'+btn('enter','enter','primary','camera',guest&&!connected?'disabled':'')+'</div>';return
+  game?.play()
+  const poseButtons=poses.map(kind=>btn('pose',kind,'','','data-kind="'+kind+'" aria-pressed="false"')).join('')
+  main.innerHTML='<div id="play"><span>'+t('playHint')+'</span><div role="group" aria-label="'+t('poses')+'" hidden>'+poseButtons+'</div></div>'+'<div class="enter">'+btn('enter','enter','primary','camera',guest&&!connected?'disabled':'')+'</div>';return
  }
  if(page==='walk'){main.innerHTML='';return}
  let h=''
@@ -164,11 +167,12 @@ function joinRoom(){
   join(){
    awaiting=false;modal.close()
    if(s.page==='prepare')stop()
-   if(!guest)send({state:s})
+   if(!guest){send({state:s});if(s.page==='home')snapshot()}
    render();toast('connected')
   },
   receive,
   fail(lost){
+   disconnect()
    awaiting=false;invite='';
    if(lost&&['shoot','prepare'].includes(s.page)){
     clearInterval(shotClock);stop();s.page='prepare';otherReady=false;remote=null;pairs=[]
@@ -231,6 +235,7 @@ function update(changes){
  render()
 }
 function receive(d){
+ if(s.page==='home'&&(d.gesture||d.lobby))return receiveLobby(d)
  if(guest&&d.state){
   let v=d.state
   if(!['home','walk','touch','layout','pay','paid','prepare','shoot','pick','style','print','done'].includes(v.page)||!/^([0-9]{4}\.[0-9]{2}\.[0-9]{2})?$/.test(String(v.date))||!Array.isArray(v.picked)||v.picked.some(x=>!Number.isInteger(x)||x<0||x>5))return
@@ -336,6 +341,7 @@ document.addEventListener('click',async e=>{
  try{audio??=new AudioContext();audio.resume()}catch{}
  if(a==='sound'){sound=!sound;header();beep();return}
  beep(490,.055)
+ if(a==='pose'&&s.page==='home')return gesture('pose',{kind:el.dataset.kind})
  if(a==='support'&&s.page==='done')return supportView()
  if(a==='exit')return popup(title('exit','exitText')+actions(btn('dismiss','cancel'),btn('leave','exit','primary')))
  if(a==='leave'){history.replaceState(null,'',location.pathname);location.reload();return}
