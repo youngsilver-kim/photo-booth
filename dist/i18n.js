@@ -1,4 +1,12 @@
 const messages={
+support:['개발자 후원하기','Support the developer','دعم المطوّر'],
+supportFree:['후원은 선택이에요. 사진 촬영과 저장은 언제나 무료예요.','Tips are optional. Taking and saving photos is free.','الدعم اختياري. التصوير وحفظ الصور مجانيان.'],
+supportPaid:['새 탭에서 실제 결제 페이지가 열려요. 금액과 받는 사람을 확인한 뒤 결제해 주세요.','A real payment page opens in a new tab. Check the recipient and amount before paying.','ستُفتح صفحة دفع حقيقية في علامة تبويب جديدة. تأكّد من المستلم والمبلغ قبل الدفع.'],
+supportPending:['아직 금전 후원은 받지 않아요. 마음에 드셨다면 GitHub에서 별을 남겨 주세요.','Tips aren’t set up yet. If you enjoyed the booth, you can give it a star on GitHub.','الدعم المالي غير متاح حاليًا. إذا أعجبك الكشك، يمكنك إضافة نجمة للمشروع على GitHub.'],
+supportRepo:['GitHub에서 프로젝트 보기','View project on GitHub','عرض المشروع على GitHub'],
+github:['GitHub Sponsors로 후원하기','Support on GitHub Sponsors','الدعم عبر GitHub Sponsors'],
+paypal:['PayPal로 후원하기','Tip with PayPal','الدعم عبر PayPal'],
+shinhan:['신한은행으로 후원하기','Tip via Shinhan Bank','الدعم عبر بنك شينهان'],
 me:['나','Me','أنا'],partner:['상대방','Partner','شريكي'],invite:['초대하기','Invite','دعوة'],together:['함께 촬영 중','Connected','متصلان'],enter:['부스 들어가기','Enter booth','دخول الكشك'],sound:['효과음','Sounds','الصوت'],exit:['나가기','Leave','خروج'],
 newRoom:['새 부스 열기','New booth','كشك جديد'],exitText:['나가면 연결이 끊기고 저장하지 않은 사진이 사라져요.','Leaving disconnects you and clears unsaved photos.','عند الخروج سينقطع الاتصال وتُحذف الصور غير المحفوظة.'],
 cancel:['취소','Cancel','إلغاء'],link:['초대 링크 복사','Copy invite link','نسخ رابط الدعوة'],copied:['초대 링크를 복사했어요','Invite link copied','تم نسخ رابط الدعوة'],

@@ -1,3 +1,4 @@
+import {paymentOptions} from './support.js'
 import {language,lang,languages,t} from './i18n.js'
 import {room} from './room.js'
 import {canvas,camera,avatar,composite,bg,frames,printImage} from './photo.js'
@@ -97,6 +98,7 @@ function render(){
   h='<div class="edit"><div class="preview"><canvas id="result"></canvas></div><div>'+swatches('frame',frames,'frames')+swatches('background',bg,'bgs')+actions(btn('back'),btn('print','print','primary','print'))+'</div></div>'
  }
  if(page==='print'||page==='done')h=title(page==='print'?'printing':'done')+'<div class="printer"><div><canvas id="result"></canvas></div></div>'+actions(page==='done'?btn('again')+'<a class="primary" id="save" download="four-cut-photo-'+s.date+'.png">'+icon('save')+t('download')+'</a>':'')
+ if(page==='done')h+=btn('support','support','support-button','heart','aria-haspopup="dialog"')
  main.innerHTML='<section>'+h+'</section>'
  if(page==='layout'){
   // Render only the four empty slots. Neither avatars nor camera frames are needed here.
@@ -122,6 +124,27 @@ function paint(selector,img,max=5000){
  let dest=$(selector),scale=Math.min(1,max/Math.max(img.width,img.height))
  dest.width=img.width*scale;dest.height=img.height*scale
  dest.getContext('2d').drawImage(img,0,0,dest.width,dest.height)
+}
+// Only the person who clicks sees this dialog. No room state goes to the payment site.
+function supportView(){
+ const options=paymentOptions()
+ const note=options.length?'<p class="support-note">'+t('supportPaid')+'</p>':''
+ popup('<div class="support-view">'+icon('heart')+'<h1 id="support-heading">'+t('support')+'</h1>'+
+  '<p>'+t(options.length?'supportFree':'supportPending')+'</p><div class="support-links"></div>'+
+  note+btn('dismiss','close','support-close','','autofocus')+'</div>')
+ modal.setAttribute('aria-labelledby','support-heading')
+ modal.addEventListener('close',()=>modal.removeAttribute('aria-labelledby'),{once:true})
+ if(!options.length)options.push({provider:'supportRepo',href:'https://github.com/youngsilver-kim/photo-booth'})
+ for(const {provider,href} of options){
+  const link=document.createElement('a')
+  link.href=href
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.referrerPolicy='no-referrer'
+  link.className=provider
+  link.textContent=t(provider)
+  $('.support-links').append(link)
+ }
 }
 function inviteView(){
  popup(title('invite','share')+(invite?'<input dir="ltr" readonly value="'+invite+'">':'<p>'+t('waiting')+'</p>')+actions(btn('dismiss','close'),invite?btn('copy','link','primary'):''))
@@ -307,6 +330,7 @@ document.addEventListener('click',async e=>{
  try{audio??=new AudioContext();audio.resume()}catch{}
  if(a==='sound'){sound=!sound;header();beep();return}
  beep(490,.055)
+ if(a==='support'&&s.page==='done')return supportView()
  if(a==='exit')return popup(title('exit','exitText')+actions(btn('dismiss','cancel'),btn('leave','exit','primary')))
  if(a==='leave'){history.replaceState(null,'',location.pathname);location.reload();return}
  if(a==='dismiss'){modal.close();return}

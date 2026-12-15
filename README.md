@@ -29,6 +29,19 @@ Open the booth, choose **Invite → Copy invite link** and share that link priva
 - 연결은 PeerJS Cloud의 연결 중개와 WebRTC 데이터 채널을 사용합니다. 네트워크 환경에 따라 중계 서버를 거칠 수 있습니다. 앱은 별도 사진 저장 서버를 운영하지 않습니다. 참여자는 사진을 각자 저장할 수 있습니다.
 - 최신 Safari 또는 Chrome의 일반 탭에서 이용하세요. 연결이 안 되면 다른 네트워크에서 새로 초대해 보세요. 카메라가 없어도 캐릭터로 체험할 수 있습니다.
 
+## 선택 후원
+
+인화가 끝난 뒤 **개발자 후원하기**를 누른 사람에게만 후원 창이 열립니다. 후원하지 않아도 촬영, 저장, 재촬영에 제한이 없습니다. 촬영 전 지갑의 카드는 항상 가상 결제용입니다.
+
+실제 후원을 받으려면 `dist/support.js`의 `links`에서 사용할 항목에 본인의 공개용 HTTPS 결제 링크를 넣고 사이트를 다시 배포합니다.
+
+- `github`에는 [GitHub Sponsors](https://docs.github.com/ko/sponsors/receiving-sponsorships-through-github-sponsors) 승인 후 공개한 본인의 후원 페이지 주소를 넣습니다.
+- `paypal`은 해당 서비스에서 자율 후원을 받을 수 있다고 확인한 경우에만 사용합니다. [한국 PayPal.Me 약관](https://www.paypal.com/paypalme/pages/terms?country.x=KR&locale.x=ko_KR)은 상품 및 서비스 대금으로 용도를 제한하므로 개인 후원 링크로 사용하지 않습니다.
+- `shinhan`에는 반복 사용이 가능한 신한은행의 공개 송금 요청 링크가 있는 경우에만 넣습니다.
+- 사용하지 않는 항목은 빈 문자열로 둡니다. 등록된 결제 링크가 없으면 GitHub 프로젝트만 안내합니다.
+
+이 파일은 누구나 볼 수 있습니다. 계좌번호, 비밀번호, 일회용 링크나 비밀 키를 넣지 마세요. 배포 전에 수취인과 공개되는 정보를 확인하세요. 후원은 새 탭의 외부 결제 페이지에서 진행합니다. 포토부스에서는 결제 정보를 수집하거나 결제 완료 여부를 확인하지 않습니다.
+
 ## 개발 및 배포
 
 별도 빌드 없이 `dist/` 전체를 HTTPS 정적 호스팅에 올립니다. 로컬에서는 이 저장소 루트에서 다음 명령으로 실행하고 http://localhost:7341 을 엽니다.
