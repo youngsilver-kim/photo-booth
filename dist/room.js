@@ -211,6 +211,7 @@ export async function room(canvas, labels) {
  }
 
  const people=[]
+ const blushColor=new T.Color(0xff877c),roseColor=new T.Color(0xeb455c)
  for(let side of [-1,1]){
   let girl=side<0, root=group(scene,side*1.39,0,2.18)
   let body=group(root,0,0,0),hair=girl?0x24232a:0x251f23,skin=girl?0xf3c4a1:0xe5b492,top=girl?0xf1e8dc:0x813d54,pants=girl?0x272732:0xadc8e1
@@ -238,12 +239,18 @@ export async function room(canvas, labels) {
   box(body,top,0,.46,0,.518,.092,.39,.041)
   ball(body,top,0,.942,.065,.336,.146,.242)
   let head=group(body,0,1.311,-.012)
-  ball(head,skin,0,0,0,.381,.373,.38)
-  const eyes=[]
+  const face=ball(head,mat(skin).clone(),0,0,0,.381,.373,.38)
+  const eyes=[],happy=[],cheeks=[]
+  const blush=mat(girl?0xf39c90:0xe49480).clone()
   for(let s of [-1,1]){
    ball(head,skin,s*.364,-.042,-.049,.065,.086,.058)
    eyes.push(ball(head,black,s*.131,-.044,-.354,.022,.033,.021))
-   ball(head,girl?0xf39c90:0xe49480,s*.202,-.104,-.304,.049,.024,.014)
+   const crescent=mesh(head,new T.TorusGeometry(.031,.008,7,14,2.65),black,s*.131,-.063,-.354)
+   crescent.rotation.set(-.13,-s*.36,.246)
+   happy.push(crescent)
+   const cheek=ball(head,blush,s*.202,-.104,-.304,.049,.024,.014)
+   cheek.rotation.set(-.25,-s*.57,0)
+   cheeks.push(cheek)
   }
   const smile=mesh(head,new T.TorusGeometry(.048,.008,8,20,2.18),0x773e3d,0,-.09,-.368)
   smile.rotation.z=Math.PI+ .48
@@ -285,7 +292,8 @@ export async function room(canvas, labels) {
    }
    root.scale.setScalar(1.088)
   }
-  people.push({side,root,body,head,limbs,smile,lip,eyes,shade:shadow(scene,root.position.x,root.position.z,1.54,.873,.55)})
+  people.push({side,root,body,head,limbs,smile,lip,eyes,cheeks,happy,face,
+   natural:face.material.color.clone(),blush,cheekColor:blush.color.clone(),shade:shadow(scene,root.position.x,root.position.z,1.54,.873,.55)})
  }
  const heart=paint(scene,0,2.18,2,.26,.26,(c,w,h)=>{
   c.fillStyle='#e65d75';c.font='460px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('♥',w/2,h*.55)
@@ -343,11 +351,22 @@ export async function room(canvas, labels) {
   blend(head.rotation,'y',p.turn)
   blend(head.rotation,'x',p.nod)
   smile.visible=!p.kiss;lip.visible=p.kiss
-  eyes.forEach(e=>blend(e.scale,'y',.033*p.blink))
+  const {cheeks,happy,face,natural,blush,cheekColor}=person
+  face.material.color.copy(natural).lerp(blushColor,p.blush*.41)
+  blush.color.copy(cheekColor).lerp(roseColor,p.blush)
+  eyes.forEach((e,j)=>{
+   const closed=(p.blink<.25&&p.blush>.4)||p.grin||p.wink===j
+   happy[j].visible=!!closed
+   e.visible=!closed
+   blend(e.scale,'y',.033*p.blink)
+   const r=p.blush
+   cheeks[j].scale.set(.049+.043*r,.024+.026*r,.014+.009*r)
+  })
   limbs.forEach(({leg,arm,elbow,s},j)=>{
    const a=p.arms[j]
    blend(leg.rotation,'x',a.leg+s*p.step)
    blend(leg.rotation,'z',a.kick+s*Math.min(.51,p.squat*4))
+   blend(arm.position,'y',.862+a.raise)
    blend(arm.rotation,'z',a.out)
    blend(arm.rotation,'x',a.swing-s*p.step)
    blend(elbow.rotation,'x',a.bend)

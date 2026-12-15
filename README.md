@@ -18,19 +18,21 @@
 
 입장 전에 두 캐릭터 중 누구든 눌러 보세요. 한 번 누르면 돌아보고, 연달아 누르면 손을 흔들고 폴짝 뛰어요. 마우스나 손가락으로 들면 버둥거리고 놓으면 엉덩방아를 찧어요.
 
-둘을 가까이 놓으면 포옹하고, 화면 위에서 안기, 뽀뽀, 팔짱 끼기, 손잡기, 하이파이브, 기대기, 점프를 고를 수 있어요. 다시 잡아 끌면 떨어집니다. 혼자서도 놀 수 있고, 연결 후에는 양쪽에 동작이 공유됩니다. 둘이 동시에 서로 다른 캐릭터를 움직여도 돼요. 3D 화면에는 WebGL이 필요합니다.
+둘을 가까이 놓으면 포옹하고, 화면 위에서 안기, 뽀뽀, 팔짱 끼기, 손잡기, 하이파이브, 기대기, 점프, 볼 콕을 고를 수 있어요. 다시 잡아 끌면 떨어집니다. 혼자서도 놀 수 있고, 연결 후에는 양쪽에 동작이 공유됩니다. 둘이 동시에 서로 다른 캐릭터를 움직여도 돼요. 3D 화면에는 WebGL이 필요합니다.
+
+뽀뽀를 누르면 볼, 입술, 이마, 두 번 연속 볼 뽀뽀가 무작위 순서로 나옵니다. 받는 사람은 볼이 빨개지고 발을 동동 굴러요. ‘볼 콕’은 누른 사람의 캐릭터가 상대의 볼을 살짝 건드립니다. 동작과 시작 시각은 초대한 사람의 기기에서 정해 두 화면에 공유합니다.
 
 ## English
 
 Open the booth, choose **Invite → Copy invite link** and share that link privately with one person. Keep the original tab open. When you see **♥ 2 / 2**, enter together, tap the screen and choose a layout. The cards are pretend. Turn on both cameras, start the shoot and keep both tabs visible. Pick four of six shots in print order, choose a background and frame, print, then save on both devices.
 
-Before entering, tap either character, try a few quick taps, or drag and release. Drop them next to each other to hug and unlock seven shared poses. Both of you can play at the same time.
+Before entering, tap either character, try a few quick taps, or drag and release. Drop them next to each other to hug and unlock eight shared poses. Try Kiss for a surprise or Cheek poke to make your partner wink. Both of you can play at the same time.
 
 ## العربية
 
 افتح الكشك واضغط على **دعوة** ثم **نسخ رابط الدعوة**. أرسل الرابط لشخص واحد فقط واترك الصفحة مفتوحة. عندما يظهر قلب بجانبه ٢ من ٢، ادخلا الكشك والمسَا الشاشة واختارا التنسيق. البطاقات افتراضية والدفع مجاني. شغّلا الكاميرتين وابدآ التصوير وأبقيا الصفحتين ظاهرتين. اختارا أربع صور من أصل ستّ بالترتيب المطلوب ثم الخلفية والإطار. بعد الطباعة احفظا الصورة على الجهازين.
 
-قبل الدخول، جرّبا لمس أيّ من الشخصيتين عدة مرات أو سحبها وتركها. قرّبا الشخصيتين من بعضهما لتتعانقا وتظهَر سبع حركات مشتركة. يمكنكما اللعب معًا في الوقت نفسه.
+قبل الدخول، جرّبا لمس أيّ من الشخصيتين عدة مرات أو سحبها وتركها. قرّبا الشخصيتين من بعضهما لتتعانقا وتظهَر ثماني حركات مشتركة. يمكنكما اللعب معًا في الوقت نفسه.
 
 ## 사진과 연결
 

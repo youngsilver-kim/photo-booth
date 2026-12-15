@@ -3,21 +3,82 @@ import {clamp} from './lobby.js'
 const {sin,cos,PI,abs}=Math
 export const ease=v=>(1-cos(PI*clamp(v,0,1)))/2
 const bounce=v=>4*clamp(v,0,1)*(1-clamp(v,0,1))
-const gaps={hug:.73,kiss:.939,linkArms:.82,holdHands:1.054,highFive:1.04,lean:.84,jump:1.16}
+const gaps={hug:.73,kiss:.939,linkArms:.82,holdHands:1.054,highFive:1.04,lean:.84,jump:1.16,poke:.95}
 
 // Coordinates are in metres. The neutral pose faces the booth (-Z).
 export function standing(i,x){
  const side=i?1:-1
  return {x,y:0,z:0,yaw:side*(.39+i*.104),tilt:0,pitch:0,nod:0,turn:0,roll:0,
-  blink:1,kiss:false,step:0,squat:0,
-  arms:[-1,1].map(s=>({s,swing:0,out:s*.228,bend:0,curl:0,leg:0,kick:0}))}
+  blink:1,kiss:false,blush:0,step:0,squat:0,
+  arms:[-1,1].map(s=>({s,swing:0,out:s*.228,bend:0,curl:0,leg:0,kick:0,raise:0}))}
+}
+// One timeline for both people: approach, contact, then a shy little shuffle.
+function kissPose(p,i,d,{variant,recipient},t){
+ const receiving=i===recipient
+ const double=variant==='double',forehead=variant==='forehead',lips=variant==='lips'
+ const end=double?1.8:1.25
+ const peck=double
+  ?ease((t-.22)/.39)-ease((t-.83)/.29)+ease((t-1.12)/.31)-ease((t-end)/.42)
+  :ease((t-.2)/.48)-ease((t-end)/.48)
+ const shy=ease((t-end-.04)/.44)-ease((t-end-2.18)/.73)
+ const blush=ease((t-.55)/.43)-ease((t-end-2.42)/.94)
+ const flutter=sin((t-end)*18)
+ const front=receiving&&!lips&&!forehead
+ // Line up the mouths in profile. For a cheek kiss the recipient stays
+ // three-quarters toward the camera and the partner steps slightly forward.
+ p.yaw=PI+d*(front?.19:.43+peck*.95)
+ p.turn=d*(front?.1:.32-.14*peck)
+ p.x+=d*(peck*(front?.086:forehead?.055:.064)-.068*(1-peck))
+ p.z=(!lips&&!forehead?(receiving?-.135:.135):0)*peck
+ p.pitch=-(front?.032:.018)*peck
+ p.nod=(i?-.09:.09)*peck
+ p.blink=1-.94*peck
+ p.kiss=(!receiving||lips)&&peck>.38
+ p.y+=i?0:.073*peck
+ p.squat=i?.038*peck:0
+ if(forehead){
+  p.nod=(receiving?.18:-.125)*peck
+  if(receiving){
+   p.squat=(i?.156:.076)*peck
+   p.y=0
+  }else p.y+=(i?.079:.116)*peck
+ }
+ if(receiving){
+  p.blush=blush
+  p.yaw-=d*.34*shy
+  p.turn-=d*.47*shy
+  p.nod-=.17*shy
+  p.roll+=shy*(.21*d+.058*sin(t*8))
+  p.tilt=.047*shy*flutter
+  p.blink*=1-.93*shy
+  p.y+=.049*shy*abs(flutter)
+ }else{
+  p.roll+=.15*d*shy
+  p.turn+=.25*d*shy
+  p.y+=.043*bounce((t-end-.44)/.48)
+ }
+ for(const a of p.arms){
+  a.swing=.91*peck
+  a.bend=.42*peck
+  if(receiving){
+   a.swing+=1.64*shy
+   a.bend+=1.06*shy
+   a.curl=-a.s*.53*shy
+   a.out-=a.s*.48*shy
+   a.leg=a.s*.64*shy*flutter
+   a.kick=a.s*.1*shy
+  }else{
+   a.leg=a.s===-d?-.96*peck:0
+   a.out+=a.s*.12*shy
+  }
+ }
 }
 function partners(p,i,actors,pair,t,spread){
  const d=actors[i].x<actors[1-i].x?1:-1
  const mid=(actors[0].x+actors[1].x)/2
  const k=pair.kind,phase=sin(3.4*t)
  const squeeze=bounce((t-.18)/.65)+.6*bounce((t-1)/.55)
- p.x=mid*spread*(spread<1?.64:1)-d*gaps[k]/2
+ p.x=mid*spread*.42-d*gaps[k]/2
  p.yaw=PI
  p.roll=-d*.04
  p.turn=d*.08
@@ -38,20 +99,7 @@ function partners(p,i,actors,pair,t,spread){
    a.bend=.12
   }
  }else if(k==='kiss'){
-  const kiss=ease(t/.44)-ease((t-1.18)/.4)+ease((t-1.7)/.38)
-  p.yaw+=d*1.41
-  p.turn=d*.16
-  p.pitch=-.076*kiss
-  p.nod=(i?-.14:.12)*kiss
-  p.blink=1-.94*kiss
-  p.kiss=kiss>.3
-  p.y+=i?0:.071*kiss
-  p.squat=i?.039*kiss:0
-  for(const a of p.arms){
-   a.swing=.99
-   a.bend=.45
-   a.leg=!i&&a.s===-d?-.96*kiss:0
-  }
+  kissPose(p,i,d,pair,t)
  }else if(k==='holdHands'){
   p.yaw+=d*.05
   p.turn=d*(.32+.13*phase)
@@ -98,6 +146,33 @@ function partners(p,i,actors,pair,t,spread){
    inside.swing=.65
    inside.bend=1.04
    inside.curl=.6*d
+  }
+ }else if(k==='poke'){
+  const tap=ease((t-.12)/.42)-ease((t-1.01)/.46)
+  const react=ease((t-.47)/.16)-ease((t-1.49)/.52)
+  const boop=bounce((t-.42)/.56)
+  if(i===pair.recipient){
+   p.roll=-d*.25*react
+   p.nod=.095*react
+   p.turn=d*(.26-.14*react)
+   p.blush=.69*react
+   p.y+=.039*boop
+   p.squat=i?.077*tap:0
+   if(react>.28)p.wink=d===1?0:1
+   outside.leg=-.64*boop
+   outside.out+=d*.52*boop
+  }else{
+   p.yaw+=d*.05
+   p.turn=d*(.44+.33*tap)
+   p.tilt=d*.091*tap
+   p.roll=d*.11*tap
+   p.y+=i?0:.062*tap
+   p.z=.22*tap
+   inside.out=-d*(.23+1.96*tap)
+   inside.swing=-.69*tap
+   inside.curl=-d*.44*tap
+   inside.raise=(i?.129:.197)*tap
+   p.grin=boop>.47
   }
  }else if(k==='jump'){
   const hop=bounce((t-.16)/.63)+bounce((t-1.02)/.63)
@@ -156,6 +231,7 @@ export function pose(i,{actors,pair},now,spread){
   p.nod=.105+.11*sin(4*t)
   p.y+=.092*bounce(t/.41)
   if(a.motion==='wave'){
+   if(t>.26&&t<1.25)p.wink=i
    const arm=p.arms[i?1:0]
    arm.out=arm.s*1.96
    arm.curl=arm.s*(.72+.62*sin(13*t))

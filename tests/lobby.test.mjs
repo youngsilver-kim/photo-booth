@@ -33,7 +33,7 @@ test('separate grabs can run together, conflicting grabs and bad coordinates are
  assert.ok(view().actors.every(a=>a.owner===-1))
 })
 
-test('fall, repeated drops, and all seven shared poses',async()=>{
+test('fall, repeated drops, and all shared poses',async()=>{
  const {gesture,receiveLobby,view,poses}=await fresh()
  const drop=x=>{
   gesture('grab',{i:1,x:1.4,y:.7})
@@ -45,7 +45,7 @@ test('fall, repeated drops, and all seven shared poses',async()=>{
  drop(1.2)
  assert.equal(view().actors[0].motion,'idle')
  drop(-1.5)
- assert.equal(poses.length,7)
+ assert.equal(poses.length,8)
  for(const kind of poses){
   receiveLobby({gesture:{type:'pose',kind}})
   assert.equal(view().pair.kind,kind)
@@ -54,4 +54,34 @@ test('fall, repeated drops, and all seven shared poses',async()=>{
    assert.ok([p.x,p.y,p.z,p.yaw].every(Number.isFinite))
   }
  }
+})
+
+test('the host picks each kiss once per round and only the recipient blushes and shuffles',async()=>{
+ const {gesture,receiveLobby,view,kisses}=await fresh()
+ gesture('grab',{i:0,x:-1,y:1})
+ gesture('drop',{i:0,x:1,y:.35})
+ let previous
+ for(let round=0;round<4;round++){
+  const seen=new Set()
+  for(let n=0;n<4;n++){
+   if(n%2)receiveLobby({gesture:{type:'pose',kind:'kiss'}})
+   else gesture('pose',{kind:'kiss'})
+   const {pair}=view()
+   assert.notEqual(pair.variant,previous)
+   previous=pair.variant
+   seen.add(pair.variant)
+   const end=pair.variant==='double'?1800:1250
+   const now=pair.at+end+770
+   const shy=pose(pair.recipient,view(),now,1)
+   assert.equal(shy.blush,1)
+   assert.ok(shy.arms[0].leg*shy.arms[1].leg<0)
+   assert.equal(pose(1-pair.recipient,view(),now,.615).blush,0)
+   assert.equal(pose(pair.recipient,view(),now+4000,1).blush,0)
+  }
+  assert.deepEqual(seen,new Set(kisses))
+ }
+ gesture('pose',{kind:'poke'})
+ assert.equal(view().pair.recipient,1)
+ receiveLobby({gesture:{type:'pose',kind:'poke'}})
+ assert.equal(view().pair.recipient,0)
 })

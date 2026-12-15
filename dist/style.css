@@ -15,7 +15,7 @@ svg{flex:none;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:
 #play{position:absolute;z-index:2;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;place-items:center;text-align:center;min-height:45px;width:max-content;max-width:95vw;pointer-events:none}
 #play span{font-size:.94rem;font-weight:550;color:#564344;line-height:1.45;text-shadow:0 1px 4px #fff}
 #play [role=group]{pointer-events:auto;border-radius:30px;background:#fffdfbf5;padding:4px;display:flex;box-shadow:var(--shadow);align-items:center;max-width:95vw;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-#play button{background:none;box-shadow:none;font-size:.94rem;min-height:40px;padding:0 13px;white-space:nowrap;flex:none;touch-action:pan-x}
+#play button{background:none;box-shadow:none;font-size:.94rem;min-height:40px;padding:0 10px;white-space:nowrap;flex:none;touch-action:pan-x}
 #play button[aria-pressed=true]{color:white;background:#934056}
 .fallback~main #play,#scene:not(.ready)~main #play{display:none}
 @media(max-width:1070px){
@@ -204,7 +204,6 @@ dialog:has(.support-view){padding:26px 24px 13px;max-height:94dvh}
 @media(max-width:620px) and (min-height:591px){
  #play [role=group]{display:grid;grid-template-columns:repeat(8,1fr);width:min(95vw,380px);border-radius:22px}
  #play button{padding:3px;min-height:39px;grid-column:span 2;white-space:normal;word-break:normal}
- #play button:nth-child(5){grid-column:2/span 2}
  #play span{font-size:.875rem}
  body[data-page=home] #toast{top:auto;bottom:calc(10dvh + 68px)}
 }
