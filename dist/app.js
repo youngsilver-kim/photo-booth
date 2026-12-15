@@ -68,7 +68,7 @@ function render(){
  }
  if(page==='walk'){main.innerHTML='';return}
  let h=''
- if(page==='touch')h='<div class="terminal"><div class="lens"></div><button class="screen" data-action="touch"><strong>four cut photo</strong><span>♥</span>'+t('touch')+'</button><div class="slot"></div></div>'
+ if(page==='touch')h='<div class="terminal"><div class="lens"></div><button class="screen" data-action="touch"><strong>four cut photo</strong>'+t('touch')+'</button><div class="slot"></div></div>'
  if(page==='layout'){
   let cards=['vertical','horizontal','square'].map((k,i)=>'<button class="choice" data-action="layout" data-i="'+i+'"><strong dir="ltr">'+['1 × 4','4 × 1','2 × 2'][i]+'</strong><span>'+t(k)+'</span><div class="example"><canvas id="sample'+i+'"></canvas></div></button>').join('')
   h=title('layout')+'<div class="layouts" dir="ltr">'+cards+'</div>'+btn('back')

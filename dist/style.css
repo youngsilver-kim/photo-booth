@@ -78,8 +78,6 @@ body[data-page=touch],body[data-page=pay],body[data-page=paid],body[data-page=pr
 .lens{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 36% 31%,#fffe 1%,transparent 8%),radial-gradient(circle,#10111b 15%,#4c5267 32%,#15151e 34%,#373339 52%,#191719 55%,#4d4944 67%,#969194 69%,#211e21);margin:0 auto 22px}
 .screen{width:100%;min-height:clamp(265px,44dvh,460px);border:17px solid #2c282b;border-radius:22px;background:#fff7ef;flex-direction:column;gap:24px;font-size:1.2rem;box-shadow:0 4px 7px #0003,inset 0 2px 12px #84544426}
 .screen strong{font:900 clamp(26px,4vw,46px) Nunito,sans-serif}
-.screen span{font-size:5rem;color:#df687d;animation:pulse 1.7s infinite}
-@keyframes pulse{50%{transform:scale(1.12)}}
 .slot{margin:32px auto 0;width:74%;height:22px;background:#272428;border-radius:7px;box-shadow:0 3px white,inset 0 7px #161416}
 .layouts{display:flex;gap:clamp(10px,1.8vw,24px);margin:38px auto 30px}
 .choice{width:33.333%;padding:25px 10px;flex-direction:column;gap:4px;border-radius:23px;background:#fffcfa;box-shadow:0 6px 16px #3e2d2d0f}

@@ -97,8 +97,8 @@ export async function room(canvas, labels) {
  box(panel,0xf4afbc,0,1.797,.086,.918,.914,.02,.012)
  paint(panel,0,1.797,.098,.908,.904,(c,w,h)=>{
   c.fillStyle='#fff4ed';c.fillRect(0,0,w,h)
-  c.fillStyle='#e65d75';c.textAlign='center';c.font='182px Arial';c.fillText('♥',256,254)
-  c.fillStyle='#342831';c.font='900 45px Nunito';c.fillText('Touch to start',256,355)
+  c.textAlign='center';c.textBaseline='middle'
+  c.fillStyle='#342831';c.font='900 45px Nunito';c.fillText('Touch to start',w/2,h/2)
  })
  box(panel,0x453f43,.325,1.058,.087,.218,.245,.09,.024)
  box(panel,0x98c1b0,.325,1.098,.14,.14,.082,.02)
