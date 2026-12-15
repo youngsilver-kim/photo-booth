@@ -19,6 +19,13 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+svg[k]+'"/
 const btn=(a,k=a,cls='',i='',attrs='')=>'<button class="'+cls+'" data-action="'+a+'" '+attrs+'>'+(i?icon(i):'')+t(k)+'</button>'
 const title=(k,d='')=>'<h1>'+t(k)+'</h1>'+(d?'<p>'+t(d)+'</p>':'')
 const actions=(...items)=>'<div class="actions">'+items.join('')+'</div>'
+// Host is slot 0, guest is slot 1. The unassigned card belongs to whoever plays it.
+const walletCards=[{name:'Revolut',owner:1},{name:'shinhan',owner:0},{name:'?',owner:null}]
+function renderCard({name,owner},i){
+ const paid=s.page==='paid'
+ const label=owner===null?'':'<small dir="auto">'+t(owner===slot?'mine':'theirs')+'</small>'
+ return '<button class="card c'+i+(paid&&i===s.card?' won':'')+'" data-action="pay" data-i="'+i+'" '+(paid?'disabled':'')+'><span>'+name+'</span>'+label+'<i></i></button>'
+}
 const initial=()=>({page:'home',layout:0,picked:[],frame:0,background:0,date:'',who:0,card:0})
 let s=initial(),game,toastId,audio,sound=true,timer,mode='',cam,attempt=0,live=null,remote=null,otherReady=false,lastSent=0
 let pairs=[],index=0,count=0,completed=false,otherComplete=false,round=0,shotClock,invite='',awaiting=guest
@@ -64,7 +71,7 @@ function render(){
  }
  if(page==='pay'||page==='paid'){
   h='<div class="pay-screen">'+title(page,page==='pay'?'fake':s.who===slot?'mine':'theirs')+'<strong dir="ltr">'+(page==='paid'?'✓':'₩ 4,000')+'</strong></div>'
-  h+='<div class="pov" dir="ltr"><div class="hand"></div><div class="hand r"></div><div class="wallet">'+['Rose','Midnight','Sky'].map((k,i)=>'<button class="card c'+i+(page==='paid'&&i===s.card?' won':'')+'" data-action="pay" data-i="'+i+'" '+(page==='paid'?'disabled':'')+'>'+k+' <i></i><small>four cut photo</small></button>').join('')+'<div class="leather">four cut photo</div></div></div>'
+  h+='<div class="pov" dir="ltr"><div class="hand"></div><div class="hand r"></div><div class="wallet">'+walletCards.map(renderCard).join('')+'<div class="leather">four cut photo</div></div></div>'
   if(page==='pay')h+=btn('back')
  }
  if(page==='prepare'||page==='shoot'){
@@ -92,8 +99,16 @@ function render(){
  if(page==='print'||page==='done')h=title(page==='print'?'printing':'done')+'<div class="printer"><div><canvas id="result"></canvas></div></div>'+actions(page==='done'?btn('again')+'<a class="primary" id="save" download="four-cut-photo-'+s.date+'.png">'+icon('save')+t('download')+'</a>':'')
  main.innerHTML='<section>'+h+'</section>'
  if(page==='layout'){
-  let samples=Array.from({length:4},(_,n)=>[avatar(0,n),avatar(1,n)])
-  for(let i=0;i<3;i++)paint('#sample'+i,printImage({...s,layout:i,frame:1,picked:[0,1,2,3],background:2,date:'♥'},samples),610)
+  // Render only the four empty slots. Neither avatars nor camera frames are needed here.
+  for(const [i,cols] of [1,4,2].entries()){
+   const sample=$('#sample'+i), c=sample.getContext('2d')
+   sample.width=cols*168+12
+   sample.height=(4/cols)*128+28
+   c.fillStyle=frames[1]
+   c.fillRect(0,0,sample.width,sample.height)
+   c.fillStyle='#f1efed'
+   for(let n=0;n<4;n++)c.fillRect(10+n%cols*168,10+Math.floor(n/cols)*128,160,120)
+  }
  }
  if(page==='pick')pairs.forEach((pair,i)=>paint('#pic'+i,composite(...pair,0,480)))
  if($('#result')){
@@ -151,7 +166,7 @@ function act(a,i,who){
   if(p)return update({page:p})
  }
  if(page==='layout'&&a==='layout'&&i<3)return update({page:'pay',layout:i})
- if(page==='pay'&&a==='pay'&&i<3)return update({page:'paid',who,card:i})
+ if(page==='pay'&&a==='pay'&&i<3)return update({page:'paid',who:walletCards[i].owner??who,card:i})
  if(page==='prepare'&&a==='shoot'&&live&&(!connected||otherReady)){
   let now=new Date()
   let date=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('.')
