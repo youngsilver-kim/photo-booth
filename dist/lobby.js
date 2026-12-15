@@ -1,6 +1,6 @@
 import {slot,guest,connected,send,offset} from './link.js'
 
-export const poses=['hug','kiss','linkArms','holdHands','highFive','lean','jump','poke']
+export const poses=['hug','kiss','linkArms','holdHands','highFive','lean','jump','smack']
 export const clock=()=>Date.now()+(guest?offset:0)
 export const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 // Only the host draws a pose. Each set of four includes every variation.
@@ -49,7 +49,7 @@ export function receiveLobby(d){
  const v=d.lobby
  if(!v||!Array.isArray(v.actors)||v.actors.length!==2||!v.actors.every(validActor))return
  if(v.pair&&(!poses.includes(v.pair.kind)||!Number.isFinite(v.pair.at)))return
- if(v.pair?.kind==='poke'&&!validId(v.pair.recipient))return
+ if(v.pair?.kind==='smack'&&!validId(v.pair.recipient))return
  if(v.pair?.kind==='kiss'&&(!kisses.includes(v.pair.variant)||!validId(v.pair.recipient)))return
  actors=v.actors;pair=v.pair
  if(prediction&&(v.ack>=prediction.seq||actors[prediction.i].owner===0))prediction=null
@@ -61,7 +61,7 @@ function apply(g,who){
  if(type==='pose'){
   if(!pair||!poses.includes(g.kind))return
   if(g.kind==='kiss')pair=chooseKiss(at)
-  else if(g.kind==='poke')pair={kind:'poke',recipient:1-who,at:at+(connected?240:0)}
+  else if(g.kind==='smack')pair={kind:'smack',recipient:1-who,at:at+(connected?240:0)}
   else pair={kind:g.kind,at}
   return
  }

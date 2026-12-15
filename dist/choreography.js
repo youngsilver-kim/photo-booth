@@ -3,7 +3,7 @@ import {clamp} from './lobby.js'
 const {sin,cos,PI,abs}=Math
 export const ease=v=>(1-cos(PI*clamp(v,0,1)))/2
 const bounce=v=>4*clamp(v,0,1)*(1-clamp(v,0,1))
-const gaps={hug:.73,kiss:.939,linkArms:.82,holdHands:1.054,highFive:1.04,lean:.84,jump:1.16,poke:.95}
+const gaps={hug:.73,kiss:.939,linkArms:.82,holdHands:1.054,highFive:1.04,lean:.84,jump:1.16,smack:1.02}
 
 // Coordinates are in metres. The neutral pose faces the booth (-Z).
 export function standing(i,x){
@@ -147,32 +147,47 @@ function partners(p,i,actors,pair,t,spread){
    inside.bend=1.04
    inside.curl=.6*d
   }
- }else if(k==='poke'){
-  const tap=ease((t-.12)/.42)-ease((t-1.01)/.46)
-  const react=ease((t-.47)/.16)-ease((t-1.49)/.52)
-  const boop=bounce((t-.42)/.56)
+ }else if(k==='smack'){
+  const wind=ease(t/.48)-ease((t-.51)/.25)
+  const reach=ease((t-.48)/.24)-ease((t-.82)/.34)
+  const surprise=bounce((t-.76)/.58)
+  const sulk=ease((t-1.14)/.31)-ease((t-2.87)/.53)
   if(i===pair.recipient){
-   p.roll=-d*.25*react
-   p.nod=.095*react
-   p.turn=d*(.26-.14*react)
-   p.blush=.69*react
-   p.y+=.039*boop
-   p.squat=i?.077*tap:0
-   if(react>.28)p.wink=d===1?0:1
-   outside.leg=-.64*boop
-   outside.out+=d*.52*boop
+   const away=ease(t/.48)-ease((t-.87)/.54)
+   const stomp=sin((t-1.4)*15)*sulk
+   p.yaw+=d*(-2.23*away+.32*sulk)
+   p.turn=d*(.19+.2*sulk+.08*stomp)
+   p.x-=d*(.18*surprise+.075*sulk)
+   p.y+=.38*surprise+.065*abs(stomp)
+   p.tilt=-d*(.1*surprise+.043*stomp)
+   p.roll=d*.11*sulk
+   p.nod=.24*surprise-.12*sulk
+   p.blush=ease((t-.76)/.26)-ease((t-2.93)/.74)
+   p.angry=sulk>.19
+   p.startled=surprise>.25&&!p.angry
+   p.step=.48*surprise+.55*stomp
+   for(const a of p.arms){
+    a.out+=a.s*(1.98*surprise+.64*sulk)
+    a.swing=1.17*sulk
+    a.bend=(1.47+.27*stomp*a.s)*sulk
+    a.curl=-a.s*.47*sulk
+   }
   }else{
-   p.yaw+=d*.05
-   p.turn=d*(.44+.33*tap)
-   p.tilt=d*.091*tap
-   p.roll=d*.11*tap
-   p.y+=i?0:.062*tap
-   p.z=.22*tap
-   inside.out=-d*(.23+1.96*tap)
-   inside.swing=-.69*tap
-   inside.curl=-d*.44*tap
-   inside.raise=(i?.129:.197)*tap
-   p.grin=boop>.47
+   p.yaw+=d*(.17+.2*sulk)
+   p.turn=d*(.46+.15*wind)
+   p.tilt=d*(.12*reach-.07*sulk)
+   p.z=.2*reach
+   p.x+=d*(.09*reach-.06*sulk)
+   p.roll=d*(.15*wind+.08*sulk*sin(t*12))
+   p.squat=.035*reach
+   inside.raise=-.052*reach
+   inside.swing=-1.38*wind+.32*reach+1.75*sulk
+   inside.out=-d*(.23+.49*wind+.73*reach-.49*sulk)
+   inside.bend=.31*wind+1.12*sulk
+   inside.curl=d*.48*sulk
+   outside.out+=d*.51*reach
+   p.y+=.041*abs(sin(t*12))*sulk
+   p.grin=sulk>.3
   }
  }else if(k==='jump'){
   const hop=bounce((t-.16)/.63)+bounce((t-1.02)/.63)

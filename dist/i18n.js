@@ -1,7 +1,7 @@
 const messages={
 playHint:['캐릭터를 톡 누르거나 서로 가까이 끌어보세요','Tap a character or drag them together','المس إحدى الشخصيتين أو اسحبهما لتقتربا'],
 hug:['안기','Hug','عناق'],kiss:['뽀뽀','Kiss','قبلة'],linkArms:['팔짱 끼기','Link arms','تشبيك الذراعين'],holdHands:['손잡기','Hold hands','إمساك الأيدي'],
-poke:['볼 콕','Cheek poke','لمسة خدّ'],highFive:['하이파이브','High five','كفّ بكفّ'],lean:['기대기','Lean in','اتّكاء'],jump:['점프','Jump','قفز'],
+smack:['때리기','Smack','ضربة'],highFive:['하이파이브','High five','كفّ بكفّ'],lean:['기대기','Lean in','اتّكاء'],jump:['점프','Jump','قفز'],
 poses:['둘이 함께','Pose together','حركات ثنائية'],
 support:['개발자 후원하기','Support the developer','دعم المطوّر'],
 supportFree:['후원은 선택이에요. 사진 촬영과 저장은 언제나 무료예요.','Tips are optional. Taking and saving photos is free.','الدعم اختياري. التصوير وحفظ الصور مجانيان.'],

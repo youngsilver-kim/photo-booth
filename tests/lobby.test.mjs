@@ -80,8 +80,25 @@ test('the host picks each kiss once per round and only the recipient blushes and
   }
   assert.deepEqual(seen,new Set(kisses))
  }
- gesture('pose',{kind:'poke'})
- assert.equal(view().pair.recipient,1)
- receiveLobby({gesture:{type:'pose',kind:'poke'}})
- assert.equal(view().pair.recipient,0)
+})
+
+test('Smack surprises only the partner, then the blush and stomp fade',async()=>{
+ const {gesture,receiveLobby,view,poses}=await fresh()
+ assert.ok(poses.includes('smack'))
+ gesture('grab',{i:0,x:-1,y:1})
+ gesture('drop',{i:0,x:1,y:.35})
+ for(const recipient of [1,0]){
+  if(recipient)gesture('pose',{kind:'smack'})
+  else receiveLobby({gesture:{type:'pose',kind:'smack'}})
+  const state=view()
+  assert.equal(state.pair.recipient,recipient)
+  const at=state.pair.at
+  const reaction=(ms,i=recipient)=>pose(i,state,at+ms,1)
+  assert.equal(reaction(1050).startled,true)
+  assert.equal(reaction(1800).angry,true)
+  assert.equal(reaction(1800).blush,1)
+  assert.equal(reaction(1800,1-recipient).blush,0)
+  assert.equal(reaction(4000).angry,false)
+  assert.equal(reaction(4000).blush,0)
+ }
 })

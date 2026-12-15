@@ -240,10 +240,14 @@ export async function room(canvas, labels) {
   ball(body,top,0,.942,.065,.336,.146,.242)
   let head=group(body,0,1.311,-.012)
   const face=ball(head,mat(skin).clone(),0,0,0,.381,.373,.38)
-  const eyes=[],happy=[],cheeks=[]
+  const eyes=[],happy=[],cheeks=[],brows=group(head,0,0,0)
+  const pout=mesh(head,new T.TorusGeometry(.046,.009,8,20,2.18),0x773e3d,0,-.155,-.366)
+  pout.rotation.z=.48
+  const gasp=ball(head,0x723b38,0,-.12,-.365,.03,.037,.015)
   const blush=mat(girl?0xf39c90:0xe49480).clone()
   for(let s of [-1,1]){
    ball(head,skin,s*.364,-.042,-.049,.065,.086,.058)
+   box(brows,black,s*.133,.023,-.363,.098,.021,.024,.01).rotation.z=s*.41
    eyes.push(ball(head,black,s*.131,-.044,-.354,.022,.033,.021))
    const crescent=mesh(head,new T.TorusGeometry(.031,.008,7,14,2.65),black,s*.131,-.063,-.354)
    crescent.rotation.set(-.13,-s*.36,.246)
@@ -292,7 +296,7 @@ export async function room(canvas, labels) {
    }
    root.scale.setScalar(1.088)
   }
-  people.push({side,root,body,head,limbs,smile,lip,eyes,cheeks,happy,face,
+  people.push({side,root,body,head,limbs,smile,lip,brows,pout,gasp,eyes,cheeks,happy,face,
    natural:face.material.color.clone(),blush,cheekColor:blush.color.clone(),shade:shadow(scene,root.position.x,root.position.z,1.54,.873,.55)})
  }
  const heart=paint(scene,0,2.18,2,.26,.26,(c,w,h)=>{
@@ -350,7 +354,10 @@ export async function room(canvas, labels) {
   blend(head.rotation,'z',p.roll)
   blend(head.rotation,'y',p.turn)
   blend(head.rotation,'x',p.nod)
-  smile.visible=!p.kiss;lip.visible=p.kiss
+  smile.visible=!p.kiss&&!p.angry&&!p.startled
+  lip.visible=!!p.kiss
+  person.brows.visible=person.pout.visible=!!p.angry
+  person.gasp.visible=!!p.startled
   const {cheeks,happy,face,natural,blush,cheekColor}=person
   face.material.color.copy(natural).lerp(blushColor,p.blush*.41)
   blush.color.copy(cheekColor).lerp(roseColor,p.blush)
@@ -419,7 +426,7 @@ export async function room(canvas, labels) {
    labelPos.push(pos.project(camera))
   })
   const joined=state.pair&&!start
-  heart.visible=!!joined
+  heart.visible=!!joined&&state.pair.kind!=='smack'
   if(joined){
    const secs=(now-state.pair.at)/1000
    heart.position.set((people[0].root.position.x+people[1].root.position.x)/2,2.16+.06*sin(4*secs)+people[0].root.position.y,zFloor)
